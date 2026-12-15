@@ -147,7 +147,7 @@ const sr = ScrollReveal({
   reset     : true,
 })
 
-sr.reveal('.home__image, .projects__container, .work__container, .testimonials__container, .contact__container')
+sr.reveal('.home__image, .projects__container, .work__container, .highlights__container, .testimonials__container, .contact__container')
 sr.reveal('.home__data', {delay:  900, origin: 'bottom'})
 sr.reveal('.home__info', {delay:  1200, origin: 'bottom'})
 sr.reveal('.home__social, .home__cv', {delay:  1500})

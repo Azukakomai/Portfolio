@@ -1,6 +1,6 @@
 # 🚀 Personal Portfolio Website
 
-A modern, responsive, and interactive personal portfolio website crafted to showcase software engineering projects, data engineering workflows, and full-stack development capabilities. Built with performance, clean UI/UX, and seamless interactivity in mind.
+A modern, responsive, and interactive personal portfolio website for Mohammad Azka, showcasing software engineering, data/AI engineering, machine learning projects, experience, achievements, certifications, and skills. Built with performance, clean UI/UX, and seamless interactivity in mind.
 
 ---
 
