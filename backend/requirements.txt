@@ -1,6 +1,0 @@
-fastapi
-groq
-google-genai
-numpy
-rank-bm25
-python-dotenv

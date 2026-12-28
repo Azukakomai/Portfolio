@@ -1,12 +1,12 @@
 # Mohammad Azka — Portfolio + RAG Assistant
 
-A monorepo for my personal portfolio and its embedded AI assistant:
+A frontend repository for my personal portfolio and its embedded AI assistant, paired with a standalone backend repository:
 
 - **`frontend/`** — Next.js (App Router) + React + TypeScript + CSS Modules. Editorial portfolio with a pinned WebGL scroll journey, a turnable 3D project wheel, sticky footer wordmark, self-hosted Involve typeface, and a bottom-right streaming chat popup. No-WebGL and reduced-motion fallbacks are included.
-- **`backend/`** — FastAPI RAG API. Uses a small, committed, file-based index (no database): hybrid search over NumPy cosine similarity and BM25, fused with Reciprocal Rank Fusion, then streamed answers from Groq.
+- **Backend API** — lives in its own repository: [`Azukakomai/Portfolio-Backend`](https://github.com/Azukakomai/Portfolio-Backend). FastAPI RAG API using a small, committed, file-based index (no database): hybrid search over NumPy cosine similarity and BM25, fused with Reciprocal Rank Fusion, then streamed answers from Groq.
 - **`_archive/raw-portfolio/`** — the original static HTML/CSS/JS site, kept as the visual and content reference during the migration.
 
-The two apps deploy as **two separate Vercel projects** (`frontend` and `backend`), with no external database or vector store.
+The two apps deploy as **two separate Vercel projects** (frontend from this repository, backend from `Portfolio-Backend`), with no external database or vector store.
 
 ---
 
@@ -20,7 +20,7 @@ Browser
 Next.js frontend (frontend/)  ──── POST {NEXT_PUBLIC_API_URL}/api/chat ────┐
                                                                            │
                                                                            ▼
-                                                              FastAPI backend (backend/)
+                                                              FastAPI backend (Portfolio-Backend)
                                                                  │
                                       ┌──────────────────────────┴──────────────────────────┐
                                       │  Hybrid retrieval (in memory, no DB)                 │
@@ -37,8 +37,8 @@ Next.js frontend (frontend/)  ──── POST {NEXT_PUBLIC_API_URL}/api/chat �
                                       ◄────── text/plain stream ─┘
 ```
 
-- **Knowledge source:** `backend/data/portfolio.md` is split into semantic `---`-delimited chunks.
-- **Build-time indexing:** `backend/build_index.py` embeds each chunk with Google AI Studio `gemini-embedding-001` (`RETRIEVAL_DOCUMENT`, 768 dimensions), L2-normalizes the vectors, and writes `backend/data/rag_index.json` + `backend/data/embeddings.npy`. Both generated files are committed so cold starts only load static files into RAM.
+- **Knowledge source:** `data/portfolio.md` in `Portfolio-Backend` is split into semantic `---`-delimited chunks.
+- **Build-time indexing:** `build_index.py` embeds each chunk with Google AI Studio `gemini-embedding-001` (`RETRIEVAL_DOCUMENT`, 768 dimensions), L2-normalizes the vectors, and writes `data/rag_index.json` + `data/embeddings.npy`. Both generated files are committed so cold starts only load static files into RAM.
 - **Runtime:** the backend loads the index on first use (cached in memory), embeds the user's question, runs hybrid retrieval, injects the top 4 chunks into the system prompt, and streams the Groq response as `text/plain; charset=utf-8` chunks. The frontend reads the response with `fetch` + `ReadableStream` and renders Markdown incrementally.
 
 ---
@@ -76,23 +76,28 @@ Next.js frontend (frontend/)  ──── POST {NEXT_PUBLIC_API_URL}/api/chat �
 │   │   ├── mark.svg, azka-wordmark.svg, portal-river.webp
 │   ├── .env.example
 │   └── vercel.json
-├── backend/
-│   ├── app/
-│   │   ├── main.py             # FastAPI app, CORS, validation, rate limit, /api/chat
-│   │   ├── rag.py              # index loading, Gemini query embedding, BM25 + RRF
-│   │   └── config.py           # env-driven settings
-│   ├── data/
-│   │   └── portfolio.md        # source-of-truth chunks (20 semantic chunks)
-│   ├── build_index.py          # regenerates rag_index.json + embeddings.npy
-│   ├── tests/test_backend.py
-│   ├── requirements.txt        # production dependencies (pinned to Vercel)
-│   ├── requirements-dev.txt    # + uvicorn, pytest, httpx
-│   ├── .env.example
-│   ├── .python-version         # 3.12
-│   └── vercel.json             # bundles data/** with app/main.py, maxDuration 30
 ├── _archive/raw-portfolio/     # original static site (reference)
 ├── .gitignore
 └── README.md
+```
+
+The FastAPI backend lives in its own repository, [`Azukakomai/Portfolio-Backend`](https://github.com/Azukakomai/Portfolio-Backend):
+
+```text
+Portfolio-Backend/
+├── app/
+│   ├── main.py                 # FastAPI app, CORS, validation, rate limit, /api/chat
+│   ├── rag.py                  # index loading, Gemini query embedding, BM25 + RRF
+│   └── config.py               # env-driven settings
+├── data/
+│   └── portfolio.md            # source-of-truth chunks (20 semantic chunks)
+├── build_index.py              # regenerates rag_index.json + embeddings.npy
+├── tests/test_backend.py
+├── requirements.txt            # production dependencies (pinned to Vercel)
+├── requirements-dev.txt        # + uvicorn, pytest, httpx
+├── .env.example
+├── .python-version             # 3.12
+└── vercel.json                 # bundles data/** with app/main.py, maxDuration 30
 ```
 
 ---
@@ -101,16 +106,17 @@ Next.js frontend (frontend/)  ──── POST {NEXT_PUBLIC_API_URL}/api/chat �
 
 Prerequisites: **Node.js 22+** (npm included) and **Python 3.12**.
 
-### 1. Backend
+### 1. Backend (separate repository)
 
 ```powershell
-cd backend
+git clone https://github.com/Azukakomai/Portfolio-Backend.git
+cd Portfolio-Backend
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 Copy-Item .env.example .env
 ```
 
-Fill in `backend/.env`:
+Fill in `Portfolio-Backend/.env`:
 
 ```dotenv
 GEMINI_API_KEY=your_google_ai_studio_key
@@ -129,7 +135,7 @@ Build (or rebuild) the committed RAG index once the key is in place:
 .\.venv\Scripts\python.exe build_index.py
 ```
 
-This writes `backend/data/rag_index.json` and `backend/data/embeddings.npy`. **Commit both files together** whenever `portfolio.md` changes.
+This writes `data/rag_index.json` and `data/embeddings.npy` in `Portfolio-Backend`. **Commit both files together** whenever `portfolio.md` changes.
 
 Run the API:
 
@@ -188,9 +194,9 @@ Notes:
 When portfolio copy, projects, experience, or skills change:
 
 1. Update the display components/content in `frontend/lib/content.ts`.
-2. Update the matching chunk(s) in `backend/data/portfolio.md`.
-3. Re-run `backend/.venv/Scripts/python.exe build_index.py` from `backend/` and commit the refreshed `data/rag_index.json` and `data/embeddings.npy`.
-4. Run backend tests and `npm run build`.
+2. Update the matching chunk(s) in `data/portfolio.md` in the `Portfolio-Backend` repository.
+3. Re-run `build_index.py` in `Portfolio-Backend` and commit the refreshed `data/rag_index.json` and `data/embeddings.npy` there.
+4. Run backend tests in `Portfolio-Backend` and `npm run build` in `frontend/`.
 
 RAG answers are intentionally limited to facts present in `portfolio.md`; the system prompt instructs the model to say when it lacks information and point to Azka's email instead of inventing details.
 
@@ -198,13 +204,13 @@ RAG answers are intentionally limited to facts present in `portfolio.md`; the sy
 
 ## Deployment (two Vercel projects)
 
-No Vercel projects are created by this repository; create them from the Vercel dashboard or CLI, both from this same Git repository.
+No Vercel projects are created by these repositories; create them from the Vercel dashboard or CLI — the backend from `Azukakomai/Portfolio-Backend` and the frontend from this repository.
 
-### Project 1 — Backend (`backend/`)
+### Project 1 — Backend (Azukakomai/Portfolio-Backend)
 
-1. **Import** the repository in Vercel.
-2. **Root Directory:** `backend`.
-3. **Framework Preset:** FastAPI — Vercel's FastAPI preset auto-detects `app/main.py`. `backend/.python-version` pins Python `3.12`, and `backend/vercel.json` bundles `data/**` with the function and sets `maxDuration: 30`.
+1. **Import** the `Azukakomai/Portfolio-Backend` repository in Vercel.
+2. **Root Directory:** repository root (`.`).
+3. **Framework Preset:** FastAPI — Vercel's FastAPI preset auto-detects `app/main.py`. `.python-version` pins Python `3.12`, and `vercel.json` bundles `data/**` with the function and sets `maxDuration: 30`.
 4. **Environment Variables** (Production and Preview as needed):
 
    | Name | Value |
@@ -220,7 +226,7 @@ No Vercel projects are created by this repository; create them from the Vercel d
 
 ### Project 2 — Frontend (`frontend/`)
 
-1. **Import** the same repository again as a second Vercel project.
+1. **Import** this repository (`Azukakomai/Portfolio`) in Vercel.
 2. **Root Directory:** `frontend`.
 3. **Framework Preset:** Next.js (`frontend/vercel.json` sets `"framework": "nextjs"`).
 4. **Environment Variables:**
@@ -243,8 +249,8 @@ No Vercel projects are created by this repository; create them from the Vercel d
 
 | Symptom | Likely cause / fix |
 | --- | --- |
-| `503 ... GROQ_API_KEY is not configured` | Add `GROQ_API_KEY` to `backend/.env` (or Vercel env vars) and restart/redeploy. |
-| `503 RAG index is missing` / `/api/health` reports `index_ready: false` | Run `python build_index.py` in `backend/` and make sure `data/rag_index.json` and `data/embeddings.npy` exist. |
+| `503 ... GROQ_API_KEY is not configured` | Add `GROQ_API_KEY` to `.env` in `Portfolio-Backend` (or Vercel env vars) and restart/redeploy. |
+| `503 RAG index is missing` / `/api/health` reports `index_ready: false` | Run `python build_index.py` in `Portfolio-Backend` and make sure `data/rag_index.json` and `data/embeddings.npy` exist. |
 | `503 ... GEMINI_API_KEY is not configured` while answering | Add `GEMINI_API_KEY` for runtime query embeddings. |
 | CORS error in the browser console | Add the exact frontend origin (scheme + host, no trailing slash) to `ALLOWED_ORIGINS` on the backend and redeploy. |
 | `429 Too many messages` | In-memory rate limit (20/min/IP). Wait a moment; each server instance has its own bucket. |
