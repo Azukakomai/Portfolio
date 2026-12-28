@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480.71 366" width="1480.71" height="366" fill="none">
+<defs>
+<linearGradient id="c" x1="0" y1="0" x2="0" y2="366" gradientUnits="userSpaceOnUse"><stop stop-color="#FFB3B3"/><stop offset=".2" stop-color="#F44DEB"/><stop offset=".4" stop-color="#FB2FA7"/><stop offset=".65" stop-color="#FD8C55"/><stop offset=".82" stop-color="#F9A438"/><stop offset="1" stop-color="#F4AC24"/></linearGradient>
+<linearGradient id="f" x1="0" y1="150" x2="0" y2="320" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+<linearGradient id="g" x1="0" y1="150" x2="0" y2="320" gradientUnits="userSpaceOnUse"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+<mask id="top" maskUnits="userSpaceOnUse" x="0" y="0" width="1481" height="366"><rect width="1481" height="366" fill="url(#f)"/></mask>
+<mask id="low" maskUnits="userSpaceOnUse" x="0" y="0" width="1481" height="366"><rect width="1481" height="366" fill="url(#g)"/></mask>
+<filter id="b" filterUnits="userSpaceOnUse" x="-40" y="-40" width="1560" height="446"><feGaussianBlur stdDeviation="12"/></filter>
+<path id="w" stroke="url(#c)" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" d="M30 193a145 145 0 1 0 290 0a145 145 0 1 0-290 0M320 48V338M420 48H680L420 338H680M780 28V338M1030 68L780 238M875 174L1040 338M1145 193a145 145 0 1 0 290 0a145 145 0 1 0-290 0M1435 48V338"/>
+</defs>
+<g mask="url(#top)"><use href="#w"/></g>
+<g mask="url(#low)"><use href="#w" filter="url(#b)"/></g>
+</svg>

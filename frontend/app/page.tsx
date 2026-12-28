@@ -1,21 +1,18 @@
-import About from "@/components/About";
-import Contact from "@/components/Contact";
-import Experience from "@/components/Experience";
-import Hero from "@/components/Hero";
-import Highlights from "@/components/Highlights";
-import Projects from "@/components/Projects";
-import Skills from "@/components/Skills";
+import Footer from "@/components/Footer";
+import Journey from "@/components/Journey";
+import WheelGlide from "@/components/WheelGlide";
+import WorkSection from "@/components/WorkSection";
 
 export default function HomePage() {
   return (
     <>
-      <Hero />
-      <About />
-      <Projects />
-      <Experience />
-      <Highlights />
-      <Skills />
-      <Contact />
+      <a className="skip" href="#work">
+        Skip introduction
+      </a>
+      <Journey />
+      <WorkSection />
+      <Footer />
+      <WheelGlide />
     </>
   );
 }

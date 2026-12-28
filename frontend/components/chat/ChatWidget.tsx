@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { site, starterPrompts } from "@/lib/content";
+import styles from "./ChatWidget.module.css";
 
 const API_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"
@@ -49,6 +50,37 @@ export default function ChatWidget() {
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const fabRef = useRef<HTMLButtonElement | null>(null);
+  const popupRef = useRef<HTMLElement | null>(null);
+  const messagesRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const popup = popupRef.current;
+    if (!popup) return;
+
+    // Keep wheel scrolling inside the chat from moving the page underneath it.
+    const keepWheelInChat = (event: WheelEvent) => {
+      const messages = messagesRef.current;
+      if (!messages || !messages.contains(event.target as Node)) {
+        event.preventDefault();
+        return;
+      }
+      const canScroll = messages.scrollHeight > messages.clientHeight;
+      const atTop = messages.scrollTop <= 0;
+      const atBottom =
+        messages.scrollTop + messages.clientHeight >= messages.scrollHeight - 1;
+      if (
+        !canScroll ||
+        (event.deltaY < 0 && atTop) ||
+        (event.deltaY > 0 && atBottom)
+      ) {
+        event.preventDefault();
+      }
+    };
+
+    popup.addEventListener("wheel", keepWheelInChat, { passive: false });
+    return () => popup.removeEventListener("wheel", keepWheelInChat);
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -208,9 +240,10 @@ export default function ChatWidget() {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-[200] flex max-w-[calc(100vw-2.5rem)] flex-col items-end gap-3">
+    <div className={styles.root}>
       {isOpen && (
         <section
+          ref={popupRef}
           role="dialog"
           aria-label="Ask AI about Azka"
           onKeyDown={(event) => {
@@ -219,23 +252,19 @@ export default function ChatWidget() {
               closeChat();
             }
           }}
-          className="hero-rise flex h-[min(600px,75dvh)] max-h-[75dvh] w-[360px] max-w-[calc(100vw-2.5rem)] flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-container shadow-[0_24px_80px_rgba(0,0,0,0.65)] sm:w-[400px]"
+          className={styles.popup}
         >
-          <header className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-first/15 text-first">
-                <Bot className="h-5 w-5" />
+          <header className={styles.header}>
+            <div className={styles.identity}>
+              <div className={styles.avatar}>
+                <Bot className={styles.avatarIcon} />
               </div>
-              <div className="min-w-0">
-                <h2 className="truncate font-display text-sm font-semibold text-title">
-                  Ask about Azka
-                </h2>
-                <p className="flex items-center gap-1.5 text-[11px] text-muted">
+              <div className={styles.identityText}>
+                <h2 className={styles.title}>Ask about Azka</h2>
+                <p className={styles.status}>
                   <span
-                    className={`h-2 w-2 shrink-0 rounded-full ${
-                      isStreaming
-                        ? "animate-pulse bg-amber-400"
-                        : "bg-emerald-400"
+                    className={`${styles.statusDot} ${
+                      isStreaming ? styles.statusDotBusy : ""
                     }`}
                     aria-hidden="true"
                   />
@@ -244,50 +273,53 @@ export default function ChatWidget() {
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1">
+            <div className={styles.headerActions}>
               <button
                 type="button"
                 onClick={resetConversation}
                 aria-label="Reset conversation"
                 title="Reset conversation"
-                className="focus-ring grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:bg-white/5 hover:text-title"
+                className={styles.iconButton}
               >
-                <RotateCcw className="h-4 w-4" />
+                <RotateCcw className={styles.smallIcon} />
               </button>
               <button
                 type="button"
                 onClick={closeChat}
                 aria-label="Close chat"
                 title="Close chat"
-                className="focus-ring grid h-9 w-9 place-items-center rounded-full text-muted transition-colors hover:bg-white/5 hover:text-title"
+                className={styles.iconButton}
               >
-                <X className="h-4 w-4" />
+                <X className={styles.smallIcon} />
               </button>
             </div>
           </header>
 
           <div
-            className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
+            ref={messagesRef}
+            className={styles.messages}
             aria-live="polite"
           >
             {messages.length === 0 && !error && (
-              <div className="space-y-3">
-                <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 text-sm leading-relaxed text-muted">
-                  <p className="mb-1 font-medium text-title">
+              <div className={styles.empty}>
+                <div className={styles.welcome}>
+                  <p className={styles.welcomeTitle}>
                     Hi, I&apos;m Azka&apos;s AI assistant.
                   </p>
-                  Ask me about his projects, experience, skills, or how to get
-                  in touch.
+                  <p>
+                    Ask me about his projects, experience, skills, or how to get
+                    in touch.
+                  </p>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
+                <div className={styles.prompts}>
                   {starterPrompts.map((prompt) => (
                     <button
                       key={prompt}
                       type="button"
                       onClick={() => void sendMessage(prompt)}
                       disabled={isStreaming}
-                      className="focus-ring rounded-full border border-first/30 bg-first/10 px-3 py-1.5 text-left text-xs leading-snug text-title transition-colors hover:border-first hover:bg-first/15 disabled:opacity-50"
+                      className={styles.promptButton}
                     >
                       {prompt}
                     </button>
@@ -304,46 +336,42 @@ export default function ChatWidget() {
               return (
                 <div
                   key={message.id}
-                  className={`flex items-end gap-2 ${
-                    isUser ? "justify-end" : "justify-start"
+                  className={`${styles.messageRow} ${
+                    isUser ? styles.messageRowUser : ""
                   }`}
                 >
                   {!isUser && (
-                    <span className="mb-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-first/15 text-first">
-                      <Bot className="h-4 w-4" />
+                    <span className={styles.messageAvatar}>
+                      <Bot className={styles.tinyIcon} />
                     </span>
                   )}
 
                   <div
-                    className={`max-w-[86%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
-                      isUser
-                        ? "rounded-br-md bg-first text-body"
-                        : "rounded-bl-md border border-white/10 bg-white/[0.04] text-muted"
+                    className={`${styles.bubble} ${
+                      isUser ? styles.userBubble : styles.assistantBubble
                     }`}
                   >
                     {isUser ? (
-                      <p className="whitespace-pre-wrap break-words">
-                        {message.content}
-                      </p>
+                      <p className={styles.userText}>{message.content}</p>
                     ) : isEmptyAssistant ? (
                       <span
-                        className="inline-flex items-center gap-1 py-1"
+                        className={styles.typing}
                         aria-label="Assistant is typing"
                       >
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-first [animation-delay:-0.2s]" />
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-first [animation-delay:-0.1s]" />
-                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-first" />
+                        <span className={styles.dot} />
+                        <span className={`${styles.dot} ${styles.dotDelay1}`} />
+                        <span className={`${styles.dot} ${styles.dotDelay2}`} />
                       </span>
                     ) : (
-                      <div className="chat-markdown text-title">
+                      <div className={`chat-markdown ${styles.assistantText}`}>
                         <ReactMarkdown>{message.content}</ReactMarkdown>
                       </div>
                     )}
                   </div>
 
                   {isUser && (
-                    <span className="mb-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-first text-body">
-                      <User className="h-4 w-4" />
+                    <span className={`${styles.messageAvatar} ${styles.userAvatar}`}>
+                      <User className={styles.tinyIcon} />
                     </span>
                   )}
                 </div>
@@ -351,21 +379,14 @@ export default function ChatWidget() {
             })}
 
             {error && (
-              <div
-                role="alert"
-                className="rounded-2xl border border-red-400/30 bg-red-500/10 p-3 text-xs leading-relaxed text-red-200"
-              >
-                <p className="font-medium">Assistant is offline right now.</p>
-                <p className="mt-1 text-red-200/80">{error}</p>
-                <p className="mt-2">
+              <div role="alert" className={styles.error}>
+                <p className={styles.errorTitle}>
+                  Assistant is offline right now.
+                </p>
+                <p className={styles.errorDetail}>{error}</p>
+                <p className={styles.errorContact}>
                   You can still reach Azka at{" "}
-                  <a
-                    href={`mailto:${site.email}`}
-                    className="underline decoration-red-200/50 underline-offset-2"
-                  >
-                    {site.email}
-                  </a>
-                  .
+                  <a href={`mailto:${site.email}`}>{site.email}</a>.
                 </p>
               </div>
             )}
@@ -373,12 +394,9 @@ export default function ChatWidget() {
             <div ref={messagesEndRef} />
           </div>
 
-          <form
-            onSubmit={handleSubmit}
-            className="border-t border-white/10 bg-body/40 px-3 pb-3 pt-3"
-          >
-            <div className="flex items-end gap-2 rounded-2xl border border-white/10 bg-body/70 p-2 focus-within:border-first/60">
-              <label htmlFor="chat-input" className="sr-only">
+          <form onSubmit={handleSubmit} className={styles.form}>
+            <div className={styles.inputRow}>
+              <label htmlFor="chat-input" className={styles.srOnly}>
                 Ask a question about Azka
               </label>
               <textarea
@@ -391,27 +409,27 @@ export default function ChatWidget() {
                 onKeyDown={handleTextareaKeyDown}
                 placeholder="Ask about Azka..."
                 disabled={isStreaming}
-                className="max-h-24 min-h-[40px] flex-1 resize-none bg-transparent px-2 py-2 text-sm text-title outline-none placeholder:text-muted-light disabled:opacity-60"
+                className={styles.textarea}
               />
               <button
                 type="submit"
                 disabled={!input.trim() || isStreaming}
                 aria-label="Send message"
-                className="focus-ring grid h-10 w-10 shrink-0 place-items-center rounded-full bg-first text-body transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+                className={styles.sendButton}
               >
-                <Send className="h-4 w-4" />
+                <Send className={styles.smallIcon} />
               </button>
             </div>
-            <p className="mt-2 text-center text-[10px] text-muted-light">
+            <p className={styles.disclaimer}>
               Answers are generated from Azka&apos;s portfolio.
             </p>
           </form>
         </section>
       )}
 
-      <div className="group relative flex items-center">
+      <div className={styles.fabWrap}>
         {!isOpen && (
-          <span className="pointer-events-none absolute right-16 hidden whitespace-nowrap rounded-full border border-first/30 bg-container px-3 py-1.5 font-display text-[11px] text-title opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-within:opacity-100 sm:block">
+          <span className={styles.tooltip} aria-hidden="true">
             Ask AI about Azka
           </span>
         )}
@@ -421,12 +439,12 @@ export default function ChatWidget() {
           onClick={() => setIsOpen((previous) => !previous)}
           aria-label={isOpen ? "Close AI chat" : "Ask AI about Azka"}
           aria-expanded={isOpen}
-          className="focus-ring relative grid h-14 w-14 place-items-center rounded-full border-[3px] border-first bg-body text-title shadow-[0_8px_32px_hsla(255,60%,64%,0.55)] transition-all hover:scale-105 hover:shadow-[0_8px_44px_hsla(255,60%,64%,0.75)]"
+          className={styles.fab}
         >
           {isOpen ? (
-            <X className="h-6 w-6" />
+            <X className={styles.fabIcon} />
           ) : (
-            <Sparkles className="h-6 w-6 text-first" />
+            <Sparkles className={styles.fabIcon} />
           )}
         </button>
       </div>

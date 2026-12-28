@@ -64,6 +64,8 @@ export type Project = {
   image: string;
   imageAlt: string;
   href: string;
+  accent: string;
+  ratio: number;
 };
 
 export const projects: Project[] = [
@@ -71,17 +73,21 @@ export const projects: Project[] = [
     number: "01",
     category: "AI Product",
     title: "DapurPresisi",
+    ratio: 2.03,
+    accent: "#5cc0ff",
     subtitle: "Smart food production & demand forecasting",
     description:
       "Mobile-first kitchen operations platform with FastAPI and Docker that forecasts demand from sales history and pre-orders, cuts food waste by up to 25%, and automates ingredient targets.",
     image: "/assets/img/projects-3.png",
     imageAlt: "DapurPresisi demand forecasting platform",
-    href: "https://github.com/Azukakomai",
+    href: "https://github.com/Azukakomai/SBMC-",
   },
   {
     number: "02",
     category: "Research",
     title: "Undergraduate Thesis",
+    ratio: 1.54,
+    accent: "#ff6a4d",
     subtitle: "GWD visualization & hydrocarbon classification",
     description:
       "High-performance analytics engine for gas-while-drilling logs with rule-based Whittaker, Haworth, and Pixler formulas to classify gas, oil, and water zones in real time.",
@@ -93,6 +99,8 @@ export const projects: Project[] = [
     number: "03",
     category: "Computer Vision",
     title: "Age Group Classification",
+    ratio: 1.54,
+    accent: "#ff9a3d",
     subtitle: "Lightweight identity & age categorization",
     description:
       "Non-deep-learning classifier using HOG and LBP features with SVM across four categories, optimized for speed and low compute footprint on constrained environments.",
@@ -104,6 +112,8 @@ export const projects: Project[] = [
     number: "04",
     category: "Web",
     title: "Lumora",
+    ratio: 1.78,
+    accent: "#3fd0dc",
     subtitle: "Coffee shop website & interface design",
     description:
       "Responsive brand experience and UI system for a coffee shop, from exploration in Figma to front-end implementation with HTML, CSS, and JavaScript.",
@@ -115,6 +125,8 @@ export const projects: Project[] = [
     number: "05",
     category: "Web",
     title: "Portfolio Website",
+    ratio: 2.02,
+    accent: "#ffb923",
     subtitle: "Interactive personal portfolio",
     description:
       "Animated, responsive portfolio built with HTML, CSS, JavaScript, Swiper, ScrollReveal, and Anime.js to present selected engineering work.",
@@ -126,6 +138,8 @@ export const projects: Project[] = [
     number: "06",
     category: "Mobile",
     title: "Goalie",
+    ratio: 1.78,
+    accent: "#6bd98f",
     subtitle: "Productivity app",
     description:
       "Mobile productivity experience designed around simple daily goal tracking, with UI/UX exploration and front-end prototyping.",
@@ -137,6 +151,8 @@ export const projects: Project[] = [
     number: "07",
     category: "Mobile",
     title: "Budgt",
+    ratio: 1.78,
+    accent: "#35d6a4",
     subtitle: "Personal finance app",
     description:
       "Budgeting and finance tracking app concept focused on clear spending visibility and an approachable mobile experience.",
@@ -418,3 +434,29 @@ export const starterPrompts = [
   "What are Azka's RAG and LLM skills?",
   "How can I contact Azka?",
 ];
+
+// Editorial journey and section copy for the pinned WebGL opening.
+export const brand = {
+  name: "Azka",
+  word: "azka",
+};
+
+export const journeyCopy = {
+  intro: ["from", "discovery", "to", "deployment."],
+  label: "Mohammad Azka — Software & Data AI Engineer.",
+  heroLine:
+    "Software & Data AI Engineer. Building data-driven products, ML platforms, and production-ready web services.",
+  portal: {
+    left: ["From raw data", "to production APIs", "and clear interfaces."],
+    title: ["Engineer, advisor,", "and builder of", "useful things."],
+    right: ["ML platforms,", "predictive pipelines,", "and local-first tools."],
+  },
+  scrollNote: "Scroll to explore",
+};
+
+export const contactCta = { label: "Get in touch ↗", href: "#contact" };
+export const workSectionLabel = "Selected work, experience & engineering focus";
+export const footer = {
+  left: [site.location, site.role],
+  right: ["github.com/Azukakomai", "© 2026 Mohammad Azka"],
+};

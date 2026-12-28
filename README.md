@@ -2,7 +2,7 @@
 
 A monorepo for my personal portfolio and its embedded AI assistant:
 
-- **`frontend/`** — Next.js (App Router) + React + TypeScript + Tailwind CSS v4. A faithful port of the original portfolio's layout, copy, palette, fonts, and animations, plus a bottom-right streaming chat popup.
+- **`frontend/`** — Next.js (App Router) + React + TypeScript + CSS Modules. Editorial portfolio with a pinned WebGL scroll journey, a turnable 3D project wheel, sticky footer wordmark, self-hosted Involve typeface, and a bottom-right streaming chat popup. No-WebGL and reduced-motion fallbacks are included.
 - **`backend/`** — FastAPI RAG API. Uses a small, committed, file-based index (no database): hybrid search over NumPy cosine similarity and BM25, fused with Reciprocal Rank Fusion, then streamed answers from Groq.
 - **`_archive/raw-portfolio/`** — the original static HTML/CSS/JS site, kept as the visual and content reference during the migration.
 
@@ -49,17 +49,31 @@ Next.js frontend (frontend/)  ──── POST {NEXT_PUBLIC_API_URL}/api/chat �
 .
 ├── frontend/
 │   ├── app/
-│   │   ├── layout.tsx          # fonts, metadata, Header, ChatWidget
-│   │   ├── page.tsx            # section composition
-│   │   ├── globals.css         # Tailwind v4 tokens, chat Markdown styles, keyframes
-│   │   └── portfolio.css       # layered port of the original stylesheet
+│   │   ├── layout.tsx          # metadata, viewport, font preload, ChatWidget
+│   │   ├── page.tsx            # skip link, Journey, WorkSection, Footer
+│   │   └── globals.css         # tokens, reset, focus styles, chat Markdown styles
 │   ├── components/
+│   │   ├── Journey.tsx         # pinned WebGL opening + intro/hero/portal copy
+│   │   ├── JourneyHeader.tsx   # in-journey nav, brand mark, Get in touch CTA
+│   │   ├── WorkSection.tsx     # About, Projects, Experience, Highlights, Skills, Contact
+│   │   ├── ProjectCarousel.tsx # selected project detail synced with the wheel
+│   │   ├── WorksWheel.tsx      # 3D project wheel (wheel, drag, touch, keyboard, index)
+│   │   ├── ExperienceTabs.tsx  # Experience / Education / Organizations tabs
+│   │   ├── ContactSection.tsx  # copy email/phone, social + resume links
+│   │   ├── Rhythm.tsx          # dotted gradient rings
+│   │   ├── Footer.tsx          # sticky footer + gradient wordmark
+│   │   ├── WheelGlide.tsx      # wheel inertia wrapper
 │   │   ├── chat/ChatWidget.tsx # FAB, popup, streaming, Markdown, reset/error states
-│   │   ├── Header.tsx, Hero.tsx, About.tsx, Projects.tsx, Experience.tsx,
-│   │   ├── Highlights.tsx, Skills.tsx, Contact.tsx
-│   │   ├── Reveal.tsx, AnimatedRoleText.tsx, BrandIcons.tsx
-│   ├── lib/content.ts          # typed portfolio content + starter prompts
-│   ├── public/assets/          # images, badges, resume PDFs
+│   │   └── *.module.css        # component-scoped styles
+│   ├── lib/
+│   │   ├── content.ts          # typed portfolio content + starter prompts
+│   │   ├── journey.ts          # scroll-stage choreography + canvas fallback
+│   │   ├── shader.ts, math.ts  # WebGL shader and helpers
+│   │   └── wheelGlide.ts       # page-wide wheel inertia
+│   ├── public/
+│   │   ├── assets/             # images, resume PDFs
+│   │   ├── fonts/              # self-hosted Involve-Regular.woff2
+│   │   ├── mark.svg, azka-wordmark.svg, portal-river.webp
 │   ├── .env.example
 │   └── vercel.json
 ├── backend/
@@ -235,7 +249,7 @@ No Vercel projects are created by this repository; create them from the Vercel d
 | CORS error in the browser console | Add the exact frontend origin (scheme + host, no trailing slash) to `ALLOWED_ORIGINS` on the backend and redeploy. |
 | `429 Too many messages` | In-memory rate limit (20/min/IP). Wait a moment; each server instance has its own bucket. |
 | Chat shows the offline card | Backend URL is wrong/unreachable, or the backend returned an error status; the card displays the server's message plus Azka's email. |
-| Fonts or visuals differ from the old site | `_archive/raw-portfolio/` holds the original assets and `styles.css` reference; `frontend/app/portfolio.css` is the layered parity port. |
+| Fonts or visuals differ from the reference | `frontend/public/fonts/` holds the self-hosted Involve face, and `_archive/raw-portfolio/` keeps the original site as a content reference. Journey and editorial styles live in the `*.module.css` files next to their components. |
 
 ---
 

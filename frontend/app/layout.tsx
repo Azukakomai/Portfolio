@@ -1,29 +1,20 @@
-import type { Metadata } from "next";
-import { Montserrat, Unbounded } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import "./portfolio.css";
-import Header from "@/components/Header";
 import ChatWidget from "@/components/chat/ChatWidget";
 
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  variable: "--font-montserrat",
-  display: "swap",
-});
-
-const unbounded = Unbounded({
-  subsets: ["latin"],
-  variable: "--font-unbounded",
-  display: "swap",
-});
-
 export const metadata: Metadata = {
-  title: "Mohammad Azka | Software & AI Engineer",
+  title: "Mohammad Azka | Software & Data AI Engineer",
   description:
     "Portfolio of Mohammad Azka — software and AI engineer building data-driven products, ML platforms, predictive pipelines, and web services.",
   icons: {
-    icon: "/assets/img/favicon.png",
+    icon: [{ url: "/mark.svg", type: "image/svg+xml" }],
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#000000",
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({
@@ -32,10 +23,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${montserrat.variable} ${unbounded.variable}`}>
+    <html lang="en">
+      <head>
+        <link
+          rel="preload"
+          href="/fonts/Involve-Regular.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body>
-        <Header />
-        <main className="main">{children}</main>
+        {children}
         <ChatWidget />
       </body>
     </html>
