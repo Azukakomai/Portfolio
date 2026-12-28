@@ -1,0 +1,105 @@
+.wrap {
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+
+.primaryButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-white);
+  font-size: var(--type-small);
+  letter-spacing: var(--tracking-body);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.primaryButton:hover {
+  background: var(--color-white);
+  color: var(--color-ink);
+}
+
+.secondaryLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--type-small);
+  letter-spacing: var(--tracking-body);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.infoGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px 28px;
+  margin-top: 42px;
+}
+
+.cell {
+  min-width: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-rule-soft);
+}
+
+.cellTitle {
+  margin: 0 0 10px;
+  font-size: 11px;
+  font-weight: var(--weight-regular);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.value {
+  margin: 0;
+  font-size: var(--type-feature);
+  line-height: var(--leading-feature);
+  letter-spacing: var(--tracking-body);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--type-feature);
+  line-height: var(--leading-feature);
+  letter-spacing: var(--tracking-body);
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .infoGrid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
